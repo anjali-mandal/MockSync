@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MockSync Live Room Test</title>
+  <style>
+    body { font-family: Arial; background: #121212; color: white; padding: 20px; }
+    .row { display: flex; gap: 20px; margin-top: 15px; }
+    video { width: 320px; height: 240px; background: #000; border: 2px solid #00e676; border-radius: 8px; }
+    textarea { width: 100%; height: 220px; background: #1e1e1e; color: #00e676; font-family: monospace; font-size: 15px; padding: 10px; border-radius: 8px; }
+    input, button { padding: 8px 12px; margin: 4px; border-radius: 5px; border: none; }
+    button { background: #00e676; color: black; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>MockSync Real-Time Interview Room Test</h2>
+  <input id="roomCode" placeholder="Room Code (e.g. MS-B20824)" />
+  <input id="token" placeholder="Paste JWT Token here" style="width: 320px;" />
+  <button onclick="joinRoom()">1. Join Room</button>
+  <button onclick="startVideoCall()">2. Start Video Call</button>
+  <p id="status">Status: Disconnected</p>
+
+  <div class="row">
+    <div><h4>My Camera</h4><video id="localVideo" autoplay muted playsinline></video></div>
+    <div><h4>Partner Camera</h4><video id="remoteVideo" autoplay playsinline></video></div>
+  </div>
+
+  <h4>Real-Time Collaborative Code Editor</h4>
+  <textarea id="codeEditor" placeholder="Type code here... partner will see it live!"></textarea>
+
+  <script>
+    let ws, pc, localStream;
+    const servers = { iceServers: [] };
+
+    async function joinRoom() {
+      const room = document.getElementById("roomCode").value.trim();
+      const token = document.getElementById("token").value.trim();
+      ws = new WebSocket(`ws://127.0.0.1:8000/ws/room/${room}?token=${token}`);
+
+      ws.onopen = () => document.getElementById("status").innerText = "Status: Connected to " + room;
+      ws.onclose = (e) => document.getElementById("status").innerText = "Closed: " + e.reason;
+
+      ws.onmessage = async (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === "code_update" || msg.type === "code_sync_init") {
+          document.getElementById("codeEditor").value = msg.code || msg.payload?.code || "";
+        } else if (msg.type === "peer_joined") {
+          alert(msg.sender_name + " joined the room!");
+        } else if (msg.type === "webrtc_signal") {
+          await handleSignal(msg.signal);
+        }
+      };
+    }
+
+    document.getElementById("codeEditor").addEventListener("input", (e) => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "code_update", language: "python", code: e.target.value }));
+      }
+    });
+
+    async function setupPeerConnection() {
+      pc = new RTCPeerConnection(servers);
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      } catch (err) {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+      }
+      document.getElementById("localVideo").srcObject = localStream;
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+      pc.ontrack = (event) => {
+        document.getElementById("remoteVideo").srcObject = event.streams;
+      };
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          ws.send(JSON.stringify({ type: "webrtc_signal", signal: { candidate: event.candidate } }));
+        }
+      };
+    }
+
+    async function startVideoCall() {
+      await setupPeerConnection();
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      ws.send(JSON.stringify({ type: "webrtc_signal", signal: { offer } }));
+    }
+
+    async function handleSignal(signal) {
+      if (!pc) await setupPeerConnection();
+      if (signal.offer) {
+        await pc.setRemoteDescription(new RTCSessionDescription(signal.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        ws.send(JSON.stringify({ type: "webrtc_signal", signal: { answer } }));
+      } else if (signal.answer) {
+        await pc.setRemoteDescription(new RTCSessionDescription(signal.answer));
+      } else if (signal.candidate) {
+        await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
+      }
+    }
+  </script>
+</body>
+</html>

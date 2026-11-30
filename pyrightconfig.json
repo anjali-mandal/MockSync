@@ -1,0 +1,9 @@
+{
+  "venvPath": "mocksync-backend",
+  "venv": "venv",
+  "pythonVersion": "3.12",
+  "extraPaths": [
+    "mocksync-backend"
+  ],
+  "reportAttributeAccessIssue": false
+}
