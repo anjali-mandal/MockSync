@@ -72,7 +72,7 @@ function SlotResult({ result, onCopyInvite }) {
   )
 }
 
-function PeerCard({ peer, isBooking, onBook }) {
+function PeerCard({ peer, isBooking, isBookingDisabled, onBook }) {
   return (
     <article className="peer-card">
       <div className="peer-card-top">
@@ -101,7 +101,7 @@ function PeerCard({ peer, isBooking, onBook }) {
         type="button"
         className="button button-primary peer-book-button"
         onClick={() => onBook(peer)}
-        disabled={isBooking}
+        disabled={isBookingDisabled}
       >
         {isBooking ? <><span className="button-spinner" /> Scheduling...</> : <>Schedule with peer <ArrowRight size={16} /></>}
       </button>
@@ -431,7 +431,8 @@ export default function SchedulePage() {
                     <PeerCard
                       key={peer.slot_id}
                       peer={peer}
-                      isBooking={bookingSlotId !== null}
+                      isBooking={bookingSlotId === peer.slot_id}
+                      isBookingDisabled={bookingSlotId !== null}
                       onBook={handleBookPeer}
                     />
                   ))}

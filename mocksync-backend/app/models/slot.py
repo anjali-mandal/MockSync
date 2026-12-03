@@ -1,9 +1,19 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
+from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, text
 from sqlalchemy.sql import func
 from app.db.session import Base
 
 class AvailabilitySlot(Base):
     __tablename__ = "availability_slots"
+    __table_args__ = (
+        Index(
+            "uq_availability_slots_user_time_active",
+            "user_id",
+            "slot_time",
+            unique=True,
+            postgresql_where=text("status IN ('OPEN', 'MATCHED')"),
+            sqlite_where=text("status IN ('OPEN', 'MATCHED')"),
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)

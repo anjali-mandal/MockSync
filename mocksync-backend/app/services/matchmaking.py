@@ -1,9 +1,27 @@
 import uuid
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.models.slot import AvailabilitySlot
 from app.models.session import InterviewSession
 from app.models.user import User
 from app.services.ai_questions import get_interview_questions_for_pair
+
+
+def _flush_slot(db: Session, slot: AvailabilitySlot) -> None:
+    db.add(slot)
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        existing_slot = db.query(AvailabilitySlot).filter(
+            AvailabilitySlot.user_id == slot.user_id,
+            AvailabilitySlot.slot_time == slot.slot_time,
+            AvailabilitySlot.status.in_(["OPEN", "MATCHED"]),
+        ).first()
+        if existing_slot:
+            raise ValueError("Aapne is time par pehle se ek slot book kar rakha hai!")
+        raise
+
 
 def create_slot_and_match(db: Session, current_user: User, topic: str, slot_time):
     existing_own_slot = db.query(AvailabilitySlot).filter(
@@ -21,8 +39,7 @@ def create_slot_and_match(db: Session, current_user: User, topic: str, slot_time
         slot_time=slot_time,
         status="OPEN"
     )
-    db.add(new_slot)
-    db.flush()
+    _flush_slot(db, new_slot)
 
     matching_slot = (
         db.query(AvailabilitySlot)
@@ -154,8 +171,7 @@ def match_with_selected_slot(db: Session, current_user: User, target_slot_id: in
         status="MATCHED"
     )
     target_slot.status = "MATCHED"
-    db.add(my_slot)
-    db.flush()
+    _flush_slot(db, my_slot)
 
     partner = db.query(User).filter(User.id == target_slot.user_id).first()
     partner_name = partner.full_name if partner else "Peer"
