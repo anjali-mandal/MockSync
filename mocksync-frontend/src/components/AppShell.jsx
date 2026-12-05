@@ -96,7 +96,7 @@ export default function AppShell({ children }) {
       </header>
       <main className="page-content">{children}</main>
       <footer className="app-footer">
-        <span>© {new Date().getFullYear()} MockSync</span>
+        <span>© {new Date().getFullYear()} InterviewArena</span>
         <span>Practice with purpose.</span>
       </footer>
     </div>

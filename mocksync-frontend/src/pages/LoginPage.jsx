@@ -32,7 +32,7 @@ export default function LoginPage() {
     <main className="auth-page">
       <header className="auth-header">
         <Brand />
-        <p>New to MockSync? <Link to="/signup">Create an account</Link></p>
+        <p>New to InterviewArena? <Link to="/signup">Create an account</Link></p>
       </header>
       <section className="auth-card" aria-labelledby="login-title">
         <div className="auth-heading">

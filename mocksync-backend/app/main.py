@@ -7,7 +7,7 @@ from app.db.session import get_db
 from app.api.routes import auth, slots, sessions, feedback, ws_room, dashboard, profiles
 
 app = FastAPI(
-    title="MockSync API",
+    title="InterviewArena API",
     description="Real-Time Peer-to-Peer Technical Mock Interview Platform",
     version="1.0.0"
 )
@@ -30,7 +30,7 @@ app.include_router(profiles.router)
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to MockSync API! Visit /docs for API documentation."}
+    return {"message": "Welcome to InterviewArena API! Visit /docs for API documentation."}
 
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):

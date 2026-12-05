@@ -1,6 +1,6 @@
-# MockSync frontend
+# InterviewArena frontend
 
-MockSync is a peer-to-peer technical interview practice app built with React, Vite, Tailwind CSS, and Axios.
+InterviewArena is a peer-to-peer technical interview practice app built with React, Vite, Tailwind CSS, and Axios.
 
 ## Run locally
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The frontend expects the API at `http://127.0.0.1:8000`. Start the MockSync backend before signing in or creating an account.
+The frontend expects the API at `http://127.0.0.1:8000`. Start the InterviewArena backend before signing in or creating an account.
 
 ## Available in this phase
 

@@ -324,7 +324,7 @@ export default function SchedulePage() {
       timeZoneName: 'short',
     }).format(new Date(slot.slot_time))
     const invite = [
-      'MockSync interview practice slot',
+      'InterviewArena interview practice slot',
       `Topic: ${slot.topic}`,
       `Time: ${formattedDate}, ${formattedTime}`,
       `To book: Open Schedule > Browse & choose peer, search for "${slot.topic}", then book this slot.`,
