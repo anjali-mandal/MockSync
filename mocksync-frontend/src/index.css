@@ -349,6 +349,23 @@ select:focus-visible {
   font-size: 11px;
 }
 
+.auth-switch {
+  margin: 22px 0 0;
+  color: var(--slate-500);
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-switch a {
+  margin-left: 4px;
+  color: var(--indigo-600);
+  font-weight: 650;
+}
+
+.auth-switch a:hover {
+  color: var(--indigo-700);
+}
+
 .auth-page-signup {
   padding-top: 22px;
 }

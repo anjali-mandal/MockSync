@@ -32,11 +32,9 @@ export default function LoginPage() {
     <main className="auth-page">
       <header className="auth-header">
         <Brand />
-        <p>New to InterviewArena? <Link to="/signup">Create an account</Link></p>
       </header>
       <section className="auth-card" aria-labelledby="login-title">
         <div className="auth-heading">
-          <span className="eyebrow">WELCOME BACK</span>
           <h1 id="login-title">Welcome back.</h1>
           <p>Sign in to continue practicing.</p>
         </div>
@@ -61,8 +59,8 @@ export default function LoginPage() {
             {isSubmitting ? <><span className="button-spinner" /> Signing in...</> : <>Sign in <ArrowRight size={17} /></>}
           </button>
         </form>
+        <p className="auth-switch">Don't have an account? <Link to="/signup">Create an account</Link></p>
       </section>
-      <p className="auth-caption">Practice. Connect. Grow.</p>
     </main>
   )
 }
