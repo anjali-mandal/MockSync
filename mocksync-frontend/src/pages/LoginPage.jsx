@@ -36,7 +36,6 @@ export default function LoginPage() {
       <section className="auth-card" aria-labelledby="login-title">
         <div className="auth-heading">
           <h1 id="login-title">Welcome back.</h1>
-          <p>Sign in to continue practicing.</p>
         </div>
         <form className="auth-form" onSubmit={handleSubmit}>
           <label className="field-label" htmlFor="email">Email address</label>

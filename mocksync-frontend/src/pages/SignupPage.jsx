@@ -51,13 +51,10 @@ export default function SignupPage() {
     <main className="auth-page auth-page-signup">
       <header className="auth-header">
         <Brand />
-        <p>Already have an account? <Link to="/login">Sign in</Link></p>
       </header>
       <section className="auth-card signup-card" aria-labelledby="signup-title">
         <div className="auth-heading">
-          <span className="eyebrow">START PRACTICING</span>
           <h1 id="signup-title">Create your profile.</h1>
-          <p>Meet peers and practice together.</p>
         </div>
         <form className="auth-form" onSubmit={handleSubmit}>
           <label className="field-label" htmlFor="full_name">Full name</label>
@@ -90,6 +87,7 @@ export default function SignupPage() {
             {isSubmitting ? <><span className="button-spinner" /> Creating account...</> : <>Create account <ArrowRight size={17} /></>}
           </button>
         </form>
+        <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
       </section>
     </main>
   )
